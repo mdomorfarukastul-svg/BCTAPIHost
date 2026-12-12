@@ -1,0 +1,7 @@
+{
+  "name": "bct-api-host",
+  "private": true,
+  "dependencies": {
+    "bcryptjs": "2.4.3"
+  }
+}
