@@ -5,6 +5,14 @@ module.exports = async (req, res) => {
   if (!admin) return;
   const q = req.query || {};
 
+  if (req.method === 'GET' && q.id !== undefined) {   // view one file's code
+    if (!/^\d+$/.test(String(q.id))) return json(res, 400, { error: 'Bad id' });
+    const v = await sb(`api_files?id=eq.${q.id}&select=id,file_name,size_bytes,content,folders(name)&limit=1`);
+    const x = v.ok && v.data[0];
+    if (!x) return json(res, 404, { error: 'Not found' });
+    return json(res, 200, { id: x.id, name: x.file_name, folder: x.folders && x.folders.name, size: x.size_bytes, content: x.content });
+  }
+
   if (req.method === 'DELETE') {
     if (!/^\d+$/.test(String(q.id || ''))) return json(res, 400, { error: 'Bad id' });
     const r = await sb(`api_files?id=eq.${q.id}`, { method: 'DELETE' });
