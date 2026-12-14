@@ -6,7 +6,8 @@ module.exports = async (req, res) => {
   if (!admin) return;
 
   if (req.method === 'GET') {
-    const r = await sb('folders?select=id,name,api_files(count)&order=name.asc');
+    // Only folders the admin made. Bot users' folders (named by serial number) are found through search.
+    const r = await sb('folders?owner_user_id=is.null&select=id,name,api_files(count)&order=name.asc');
     if (!r.ok) return json(res, 500, { error: 'Could not load folders' });
     return json(res, 200, { folders: r.data.map(f => ({ name: f.name, count: (f.api_files && f.api_files[0] && f.api_files[0].count) || 0 })) });
   }
