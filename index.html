@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Bangladesh Cyber Tetration</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+/* ---------- base + dashboard ---------- */
+:root{--sans:system-ui,-apple-system,"Segoe UI","Noto Sans Bengali","Kohinoor Bangla",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--ac:#19e3f0;--ac2:#08a9c4;--ac3:#7ff6ff;--line:#222c36;--text:#eef3f6;--mute:#7d8b97;--surf:#10161d;--surf2:#0a0f14;--danger:#ff7a86}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;min-height:100%}
+body{color:var(--text);font:14px/1.5 "Plus Jakarta Sans",var(--sans);-webkit-font-smoothing:antialiased;background:radial-gradient(ellipse at 20% 0%,#0d3a40 0,#08171d 45%,#05090e 100%) fixed}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+[hidden]{display:none!important}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes rot{to{transform:rotate(360deg)}}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#0a0f14d9;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hb{display:flex;align-items:center;gap:10px;min-width:0}
+.hn{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo{width:30px;height:30px;flex:none;border-radius:50%;background:var(--surf2);border:1px solid var(--line);display:grid;place-items:center;color:var(--ac)}
+.logo svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hr{display:flex;align-items:center;gap:10px;flex:none}
+.who{color:var(--mute);font-size:13px}
+main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;padding:14px;max-width:1040px;margin:0 auto;align-items:start}
+#app:not([hidden]) main{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.files{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:0 0 10px}
+.files>h2{margin:4px 2px 0}
+.foldlist{display:flex;flex-direction:column;gap:4px}
+.folder{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 11px;border:1px solid transparent;border-radius:10px;background:transparent}
+.folder:hover{background:var(--surf2)}
+.folder.sel{background:#19e3f01a;border-color:var(--ac)}
+.folder .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.folder small{color:var(--mute)}
+.folder .x{padding:0 4px;color:var(--mute)}
+.newf{display:flex;gap:6px;margin-top:10px}
+.newf input,.search input{min-width:0;border:1px solid var(--line);background:var(--surf2);border-radius:10px;padding:9px 11px;outline:none}
+.newf input{flex:1}
+.newf input:focus,.search:focus-within{border-color:var(--ac)}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;color:#042127;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.btn:active{transform:scale(.98)}
+.search{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border:1px solid var(--line);background:var(--surf);border-radius:14px}
+.search svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
+.search input{flex:1;border:0;background:transparent;padding:7px 2px;font-size:14px}
+.search .clr{border:0;background:transparent;color:var(--mute);padding:6px 8px;font-size:15px}
+.to{margin:0 0 8px;color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#ffd16622;color:#ffd166;font-size:12.5px}
+#drop{display:grid;place-items:center;text-align:center;min-height:120px;padding:16px;border:2px dashed var(--line);border-radius:14px;background:var(--surf2);transition:border-color .2s,background .2s;position:relative;overflow:hidden;cursor:pointer}
+#drop:hover,#drop.over{border-color:var(--ac);background:#19e3f012}
+#drop b{display:block;font-size:14.5px}
+#drop span{color:var(--mute);font-size:13px}
+#drop.busy{border-style:solid;border-color:var(--ac);pointer-events:none}
+.bar{position:absolute;left:0;bottom:0;height:3px;width:100%;overflow:hidden;background:var(--line)}
+.bar::after{content:"";position:absolute;inset:0;width:35%;background:var(--ac);animation:slide 1s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.spin{width:24px;height:24px;border:3px solid var(--line);border-top-color:var(--ac);border-radius:50%;animation:rot .8s linear infinite;margin:0 auto 8px}
+.file{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.file .top{display:flex;align-items:center;gap:8px;min-width:0}
+.name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ftag{flex:none;font-size:11px;padding:2px 8px;border-radius:99px;background:#19e3f01a;color:var(--ac3);border:1px solid #19e3f033}
+.meta{color:var(--mute);font-size:12px;margin:2px 0 8px}
+.u{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;background:var(--surf2);border:1px solid var(--line);border-radius:10px}
+.u span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:12.5px var(--mono);color:var(--ac3)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sm{border:1px solid var(--line);background:transparent;border-radius:9px;padding:6px 11px;font-size:12.5px;text-decoration:none;color:var(--text);line-height:1.3}
+.sm:hover{border-color:var(--ac)}
+.sm.del{color:var(--danger)}
+.u .sm{background:var(--surf);flex:none}
+.empty{color:var(--mute);text-align:center;padding:22px 10px;margin:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#eef3f6;color:#0a0f14;padding:9px 15px;border-radius:12px;font-size:13px;max-width:90vw;z-index:30}
+.modal{position:fixed;inset:0;z-index:20;background:#000b;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;background:var(--surf);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.mh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sheet pre{flex:1;min-height:120px;margin:0 0 10px;overflow:auto;background:#05090e;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.5 var(--mono);color:#cfe9ec;white-space:pre}
+@media (min-width:700px){.modal{align-items:center}.sheet{border-radius:18px}}
+@media (max-width:820px){main{grid-template-columns:minmax(0,1fr);padding:10px}.foldlist{flex-direction:row;overflow-x:auto;padding-bottom:4px}.folder{width:auto;white-space:nowrap;flex:none}}
+@media (max-width:560px){.who{display:none}}
+
+/* ---------- login (lamp) ---------- */
+body.lampmode{--ac:#19e3f0;--ac2:#08a9c4;--ac3:#7ff6ff;--bg1:#0d3a40;--bg2:#08171d;background:#06080d;transition:background 1s}
+body.lampmode.on{background:radial-gradient(ellipse at 30% 40%,var(--bg1) 0,var(--bg2) 55%,#05090e 100%) fixed}
+#login{--line:#222c36;--text:#eef3f6;--mute:#7d8b97;position:relative;min-height:100vh;overflow:hidden;color:var(--text);font-family:"Plus Jakarta Sans",var(--sans)}
+#dust{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#login .stage{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;gap:clamp(16px,6vw,90px);padding:20px;flex-wrap:wrap}
+.lamp{position:relative;z-index:1;width:clamp(150px,44vw,230px);aspect-ratio:240/340;flex:none;cursor:pointer}
+.lamp svg{width:100%;height:100%;overflow:visible}
+.cone,.glow{opacity:0;transition:opacity .9s;pointer-events:none}
+body.on .cone,body.on .glow{opacity:1}
+.knob{cursor:grab;touch-action:none;outline:none}
+.knob:focus-visible circle.ring{stroke:var(--ac);stroke-width:2}
+.hint{position:absolute;left:53%;top:71%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(10px,2.7vw,11px);background:#0d1117;border:1px solid var(--line);color:var(--mute);padding:5px 10px;border-radius:99px;transition:opacity .4s;pointer-events:none}
+body.on .hint{opacity:0}
+#login .lcard{width:min(360px,100%);padding:clamp(20px,5.5vw,26px);position:relative;z-index:2;background:linear-gradient(180deg,#141b23ee,#0e141aee);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 80px #000a;opacity:0;visibility:hidden;transform:translateY(14px);pointer-events:none;transition:opacity .4s,transform .4s,visibility 0s .4s}
+body.on #login .lcard{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .7s .15s,transform .7s .15s,visibility 0s}
+#login .lcard.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#login .lb{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#login .mk{width:34px;height:34px;flex:none;border-radius:50%;background:#0a0f14;border:1px solid var(--line);display:grid;place-items:center;color:var(--ac)}
+#login .mk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#login h1{margin:0;font-size:clamp(16px,4.6vw,19px);line-height:1.25;letter-spacing:-.01em;font-weight:700}
+#login .tag{margin:0 0 4px;font-size:10.5px;letter-spacing:.16em;color:var(--ac);font-weight:600;text-transform:uppercase}
+#login .sub{margin:0 0 18px;color:var(--mute);font-size:13px}
+#login label{display:block;font-size:12px;font-weight:600;margin:0 0 6px}
+#login .field{position:relative;margin-bottom:14px}
+#login .field>svg{position:absolute;left:13px;top:50%;width:16px;height:16px;transform:translateY(-50%);stroke:var(--mute);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#login .field input{width:100%;background:#0a0f14;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 40px;font:500 15px/1.2 inherit;font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+#login .field input::placeholder{color:#55626d}
+#login .field input:focus{border-color:var(--ac);box-shadow:0 0 0 3px #19e3f01f}
+#login .field.bad input{border-color:#ff6b7a}
+#login .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;padding:8px;cursor:pointer;line-height:0}
+#login .eye svg{position:static;transform:none}
+#login .lerr{min-height:18px;margin:-4px 0 8px;color:#ff8b97;font-size:12.5px}
+#login .go{width:100%;border:0;border-radius:12px;padding:13px;font:700 14px inherit;font-family:inherit;color:#042127;background:linear-gradient(90deg,var(--ac),var(--ac2));cursor:pointer;transition:transform .15s,opacity .2s}
+#login .go:active{transform:scale(.98)}
+#login .go:disabled{opacity:.75;cursor:progress}
+.sp{display:inline-block;width:15px;height:15px;border:2px solid #04212766;border-top-color:#042127;border-radius:50%;animation:rot .7s linear infinite;vertical-align:-3px;margin-right:8px}
+#login :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media (max-width:720px){#login .stage{flex-direction:column;flex-wrap:nowrap;gap:0;padding-top:8px}.lamp{margin-bottom:-10px}.cone{transform-origin:132px 128px;transform:rotate(63deg)}}
+@media (max-width:600px){#login .field input{font-size:16px}}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="login" hidden>
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <div class="stage">
+    <div class="lamp" id="lampEl">
+      <svg viewBox="0 0 240 340" aria-hidden="true">
+      <defs>
+        <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--ac)" stop-opacity=".45"/><stop offset="1" style="stop-color:var(--ac)" stop-opacity="0"/></linearGradient>
+        <radialGradient id="bulb"><stop offset="0" stop-color="#fff"/><stop offset=".4" style="stop-color:var(--ac3)"/><stop offset="1" style="stop-color:var(--ac)" stop-opacity="0"/></radialGradient>
+        <linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#2a2f36"/><stop offset="1" stop-color="#0c0e12"/></linearGradient>
+      </defs>
+      <polygon class="cone" points="132,128 700,60 760,520 250,470" fill="url(#beam)" style="filter:blur(6px)"/>
+      <ellipse cx="108" cy="318" rx="52" ry="9" fill="#000" opacity=".5"/>
+      <ellipse cx="108" cy="312" rx="44" ry="9" fill="#1b1f25"/>
+      <line x1="108" y1="310" x2="60" y2="214" stroke="#1d2127" stroke-width="9" stroke-linecap="round"/>
+      <line x1="60" y1="214" x2="128" y2="136" stroke="#1d2127" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="108" cy="310" r="8" fill="#c8942d"/><circle cx="60" cy="214" r="8" fill="#c8942d"/>
+      <path d="M78 128 Q84 52 148 48 Q206 52 206 120 Z" fill="url(#shade)" transform="rotate(-8 140 120)"/>
+      <ellipse cx="141" cy="124" rx="63" ry="10" fill="none" stroke="#d9a63a" stroke-width="3" transform="rotate(-8 140 120)"/>
+      <circle class="glow" cx="136" cy="126" r="30" fill="url(#bulb)"/>
+      <circle cx="136" cy="126" r="7" style="fill:var(--ac3)" opacity=".9"/>
+      <g class="glow"><path d="M88 120 Q140 150 196 114" stroke-width="3" fill="none" opacity=".8" style="stroke:var(--ac);filter:blur(2px)"/></g>
+      <g id="pull">
+        <line id="str" x1="128" y1="130" x2="128" y2="196" stroke="#d9a63a" stroke-width="2"/>
+        <g class="knob" id="knob" tabindex="0" role="button" aria-label="Pull string to switch the lamp on or off">
+          <circle cx="128" cy="204" r="26" fill="transparent"/>
+          <circle class="ring" cx="128" cy="200" r="13" fill="#19e3f000" stroke="#19e3f000"/>
+          <circle cx="128" cy="200" r="6" fill="#d9a63a"/>
+        </g>
+      </g>
+    </svg>
+      <div class="hint">Tap or pull the string</div>
+    </div>
+    <form class="lcard" id="lf" method="post" action="/api/login" novalidate>
+      <div id="lc">
+        <div class="lb">
+          <span class="mk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <h1>Bangladesh Cyber Tetration</h1>
+        </div>
+        <p class="tag">API Host · Admin</p>
+        <p class="sub">Sign in with your email, mobile number and password.</p>
+        <label for="em">Email address</label>
+        <div class="field" id="fe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input id="em" name="email" type="email" placeholder="you@example.com" autocomplete="username"></div>
+        <label for="mb">Mobile number</label>
+        <div class="field" id="fm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><input id="mb" name="mobile" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" autocomplete="tel"></div>
+        <label for="pw">Password</label>
+        <div class="field" id="fw"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="pw" name="password" type="password" placeholder="Your password" autocomplete="current-password">
+          <button class="eye" id="eye" type="button" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <p class="lerr" id="lerr" role="alert"></p>
+        <button class="go" id="go" type="submit">Sign in</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section id="app" hidden>
+  <header>
+    <div class="hb"><span class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 L54 14 V32 C54 45 45 54 32 58 C19 54 10 45 10 32 V14 Z"/><path d="M32 24 L22 40 L42 40 Z"/></svg></span><span class="hn">Bangladesh Cyber Tetration</span></div>
+    <div class="hr"><span class="who" id="who"></span><button class="sm" id="out" type="button">Sign out</button></div>
+  </header>
+  <main>
+    <aside class="panel">
+      <h2>My folders</h2>
+      <div class="foldlist" id="folders"></div>
+      <div class="newf">
+        <input id="nf" placeholder="new-folder" maxlength="32" aria-label="New folder name">
+        <button class="btn" id="mk" type="button">Create</button>
+      </div>
+    </aside>
+    <div class="files">
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="Search any file: name, or folder/name" autocomplete="off" spellcheck="false" aria-label="Search files">
+        <button class="clr" id="qc" type="button" aria-label="Clear search" hidden>✕</button>
+      </div>
+      <div class="panel">
+        <p class="to" id="to"></p>
+        <div id="drop" role="button" tabindex="0" aria-label="Upload PHP files">
+          <div id="dropIdle"><b>Drop PHP files here</b><span>or tap to choose from your device</span></div>
+          <div id="dropBusy" hidden><div class="spin"></div><b id="busyName">Uploading…</b><span>Saving to the database</span></div>
+          <div class="bar" id="bar" hidden></div>
+        </div>
+        <input type="file" id="file" accept=".php" multiple hidden>
+      </div>
+      <h2 id="fh">Files</h2>
+      <p class="note" id="userNote" hidden>This is a user's folder. Files you add here do not use their upload limit.</p>
+      <div id="list"></div>
+    </div>
+  </main>
+</section>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="File code">
+  <div class="sheet">
+    <div class="mh"><b id="mt"></b><button class="sm" id="mx" type="button">Close</button></div>
+    <pre id="mc"></pre>
+    <div class="acts"><a class="sm" id="md" href="#">Download</a></div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+
+
+/*
+  One file, two routes: /login and /dashboard (see vercel.json rewrites). No keys live here.
+  API (httpOnly session cookie): POST /api/login (form), GET /api/me, POST /api/logout, GET|POST /api/folders,
+  GET|DELETE /api/files (GET ?id= returns the code), GET /api/search, POST /api/upload (JSON: folder, name, content),
+  GET /api/download. A 401 sends you back to /login.
+*/
+const $ = s => document.querySelector(s);
+let folders = [], cur = null, opened = null, busy = false, searching = false, tq;
+
+async function api(path, opt = {}) {
+  const r = await fetch('/api/' + path, {credentials:'same-origin', ...opt});
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (r.status === 401) location.replace('/login');
+  if (!r.ok) { const e = new Error(d.error || 'Request failed'); e.status = r.status; throw e; }
+  return d;
+}
+let tt;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2400);
+}
+const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const fmtSize = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+const fmtDate = d => { try { return new Date(d).toLocaleString([], {dateStyle:'medium', timeStyle:'short'}); } catch (e) { return String(d); } };
+const base = n => n.replace(/\.php$/i, '');
+const linkFor = (folder, name) => location.origin + '/' + encodeURIComponent(folder) + '/' + encodeURIComponent(base(name));
+const shortLink = (folder, name) => location.host + '/' + folder + '/' + base(name);
+
+function fallbackCopy(t) {
+  const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0';
+  document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok;
+}
+async function copy(t) {
+  try { await navigator.clipboard.writeText(t); toast('Link copied'); }
+  catch (e) { toast(fallbackCopy(t) ? 'Link copied' : 'Copy failed'); }
+}
+
+/* ---------- folders (only the admin's own; users' folders come through search) ---------- */
+async function loadFolders(keep) {
+  folders = (await api('folders')).folders || [];
+  if (keep) cur = keep;
+  if (!cur || (!folders.some(f => f.name === cur) && cur !== opened)) cur = folders[0] ? folders[0].name : null;
+  renderFolders();
+  await (searching ? runSearch() : loadFiles());
+}
+function renderFolders() {
+  const box = $('#folders'); box.textContent = '';
+  folders.forEach(f => {
+    const b = mk('button', 'folder' + (f.name === cur ? ' sel' : '')); b.type = 'button';
+    b.append(mk('span', 'fn', f.name), mk('small', '', String(f.count ?? 0)));
+    b.onclick = () => { cur = f.name; clearSearch(); renderFolders(); loadFiles(); };
+    box.append(b);
+  });
+  if (opened) {
+    const b = mk('button', 'folder' + (opened === cur ? ' sel' : '')); b.type = 'button';
+    const x = mk('span', 'x', '✕'); x.setAttribute('aria-label', 'Close folder');
+    b.append(mk('span', 'fn', 'Opened: ' + opened), x);
+    b.onclick = e => {
+      if (e.target === x) { const was = opened; opened = null; if (cur === was) cur = folders[0] ? folders[0].name : null; }
+      else cur = opened;
+      clearSearch(); renderFolders(); loadFiles();
+    };
+    box.append(b);
+  }
+  if (!folders.length && !opened) box.append(mk('p', 'empty', 'No folders yet.'));
+  $('#to').textContent = cur ? 'Uploading to: ' + cur : 'Create a folder first';
+}
+$('#mk').onclick = async () => {
+  const name = $('#nf').value.trim().toLowerCase();
+  if (!/^[a-z0-9_-]{1,32}$/.test(name)) { toast('Use letters, numbers, - or _ (max 32).'); return; }
+  try {
+    await api('folders', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name})});
+    $('#nf').value = ''; clearSearch(); await loadFolders(name); toast('Folder created');
+  } catch (e) { toast(e.message); }
+};
+$('#nf').addEventListener('keydown', e => { if (e.key === 'Enter') $('#mk').click(); });
+
+/* ---------- file cards ---------- */
+function fileCard(f, inSearch) {
+  const el = mk('div', 'file'), top = mk('div', 'top');
+  top.append(mk('span', 'name', f.name));
+  if (inSearch) top.append(mk('span', 'ftag', f.folder + (f.owner ? ' · user' : '')));
+  const meta = mk('div', 'meta', fmtSize(f.size) + ' · ' + fmtDate(f.created_at));
+  const url = linkFor(f.folder, f.name);
+  const u = mk('div', 'u'), t = mk('span', '', shortLink(f.folder, f.name)); t.title = url;
+  const cp = mk('button', 'sm', 'Copy'); cp.type = 'button'; cp.onclick = () => copy(url);
+  u.append(t, cp);
+  const acts = mk('div', 'acts');
+  const vw = mk('button', 'sm', 'View'); vw.type = 'button'; vw.onclick = () => viewFile(f);
+  const dl = mk('a', 'sm', 'Download'); dl.href = '/api/download?id=' + encodeURIComponent(f.id);
+  acts.append(vw, dl);
+  if (inSearch) { const op = mk('button', 'sm', 'Open folder'); op.type = 'button'; op.onclick = () => openFolder(f.folder); acts.append(op); }
+  const del = mk('button', 'sm del', 'Delete'); del.type = 'button';
+  let armed = false;
+  del.onclick = async () => {
+    if (!armed) { armed = true; del.textContent = 'Tap again to delete'; setTimeout(() => { armed = false; del.textContent = 'Delete'; }, 3000); return; }
+    try { await api('files?id=' + encodeURIComponent(f.id), {method:'DELETE'}); toast('Deleted'); loadFolders(); }
+    catch (e) { toast(e.message); }
+  };
+  acts.append(del);
+  el.append(top, meta, u, acts);
+  return el;
+}
+async function loadFiles() {
+  const list = $('#list'); list.textContent = '';
+  $('#fh').textContent = cur ? (cur === opened ? 'Files in user folder ' + cur : 'Files in ' + cur) : 'Files';
+  $('#userNote').hidden = !(cur && cur === opened);
+  $('#to').textContent = cur ? 'Uploading to: ' + cur : 'Create a folder first';
+  if (!cur) { list.append(mk('p', 'empty', 'Create a folder to start uploading.')); return; }
+  let files = [];
+  try { files = (await api('files?folder=' + encodeURIComponent(cur))).files || []; } catch (e) { list.append(mk('p', 'empty', e.message)); return; }
+  if (!files.length) { list.append(mk('p', 'empty', 'Nothing here yet. Drop a PHP file above.')); return; }
+  files.forEach(f => list.append(fileCard({...f, folder: cur}, false)));
+}
+function openFolder(name) {
+  opened = folders.some(f => f.name === name) ? null : name; cur = name;
+  clearSearch(); renderFolders(); loadFiles(); window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------- search across every file (name, or folder/name) ---------- */
+function clearSearch() { searching = false; $('#q').value = ''; $('#qc').hidden = true; }
+async function runSearch() {
+  const term = $('#q').value.trim(), list = $('#list');
+  if (!term) { clearSearch(); return loadFiles(); }
+  searching = true; $('#qc').hidden = false; $('#fh').textContent = 'Search results'; $('#userNote').hidden = true;
+  let files;
+  try { files = (await api('search?q=' + encodeURIComponent(term))).files || []; }
+  catch (e) { list.textContent = ''; list.append(mk('p', 'empty', e.message)); return; }
+  if ($('#q').value.trim() !== term) return;       // a newer search has started
+  list.textContent = '';
+  if (!files.length) { list.append(mk('p', 'empty', 'No file found.')); return; }
+  files.forEach(f => list.append(fileCard(f, true)));
+  if (files.length >= 50) list.append(mk('p', 'empty', 'Showing the first 50. Type more of the name to narrow it down.'));
+}
+$('#q').addEventListener('input', () => {
+  clearTimeout(tq);
+  if (!$('#q').value.trim()) { clearSearch(); loadFiles(); return; }
+  tq = setTimeout(runSearch, 350);
+});
+$('#qc').onclick = () => { clearSearch(); loadFiles(); $('#q').focus(); };
+
+/* ---------- view code ---------- */
+async function viewFile(f) {
+  $('#mt').textContent = f.folder + '/' + f.name; $('#mc').textContent = 'Loading…';
+  $('#md').href = '/api/download?id=' + encodeURIComponent(f.id); $('#modal').hidden = false;
+  try {
+    const d = await api('files?id=' + encodeURIComponent(f.id)), c = d.content || '';
+    $('#mc').textContent = c.length > 100000 ? c.slice(0, 100000) + '\n\n… (showing the first 100,000 characters)' : c;
+  } catch (e) { $('#mc').textContent = e.message; }
+}
+const closeModal = () => { $('#modal').hidden = true; };
+$('#mx').onclick = closeModal;
+$('#modal').addEventListener('click', e => { if (e.target === $('#modal')) closeModal(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ---------- upload: tap or drop, starts automatically (goes into the open folder) ---------- */
+const drop = $('#drop'), fin = $('#file');
+function setBusy(on, name) {
+  busy = on; drop.classList.toggle('busy', on);
+  $('#dropIdle').hidden = on; $('#dropBusy').hidden = !on; $('#bar').hidden = !on;
+  if (name) $('#busyName').textContent = 'Uploading ' + name + '…';
+}
+async function upload(fileList) {
+  if (busy) return;
+  if (!cur) { toast('Create a folder first.'); return; }
+  for (const f of fileList) {
+    if (!/\.php$/i.test(f.name)) { toast(f.name + ' skipped — only .php files.'); continue; }
+    setBusy(true, f.name);
+    try {
+      const content = await f.text();
+      await api('upload', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({folder:cur, name:f.name, content})});
+      toast('Uploaded ' + f.name);
+    }
+    catch (e) { toast(e.message); }
+  }
+  setBusy(false); fin.value = ''; loadFolders(cur);
+}
+drop.onclick = () => { if (!busy) fin.click(); };
+drop.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !busy) { e.preventDefault(); fin.click(); } });
+fin.onchange = () => upload([...fin.files]);
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => upload([...e.dataTransfer.files]));
+
+/* ---------- session ---------- */
+$('#out').onclick = async () => { try { await api('logout', {method:'POST'}); } catch (e) {} location.replace('/login'); };
+async function boot() {
+  try {
+    const me = await api('me');
+    $('#who').textContent = me.name || ''; $('#app').hidden = false;
+    await loadFolders();
+  } catch (e) { location.replace('/login'); }
+}
+
+/* ---------- login page (/login): lamp ---------- */
+/* The form is a plain post to /api/login, so the browser navigates and the page reloads.
+   Server answers 303 -> /dashboard on success, /login?e=1 on a wrong login, /login?e=429 when rate limited. */
+const lf = $('#lf'), lerr = $('#lerr');
+const PAL = [   // each tap: cyan -> pink -> green -> yellow -> off
+  { ac: '#19e3f0', ac2: '#08a9c4', ac3: '#7ff6ff', bg1: '#0d3a40', bg2: '#08171d' },
+  { ac: '#ff9ccf', ac2: '#e0589f', ac3: '#ffd6ea', bg1: '#40152f', bg2: '#190a14' },
+  { ac: '#86ffb4', ac2: '#33c47b', ac3: '#d3ffe5', bg1: '#12402a', bg2: '#08170f' },
+  { ac: '#ffe873', ac2: '#e8b61c', ac3: '#fff5c4', bg1: '#40370f', bg2: '#191505' }
+];
+let lamp = -1;   // -1 = off, otherwise the position in PAL
+function setLamp(i) {
+  const was = lamp; lamp = i; const bd = document.body;
+  bd.classList.toggle('on', i >= 0);
+  if (i >= 0) ['ac', 'ac2', 'ac3', 'bg1', 'bg2'].forEach(k => bd.style.setProperty('--' + k, PAL[i][k]));
+  if (was < 0 && i >= 0 && matchMedia('(hover:hover)').matches) setTimeout(() => $('#em').focus({ preventScroll: true }), 750);
+}
+const nextLamp = () => setLamp(lamp >= PAL.length - 1 ? -1 : lamp + 1);
+function startLamp() {
+  const pull = $('#pull'), knob = $('#knob'); let y0 = null, dy = 0;
+  const move = d => pull.setAttribute('transform', 'translate(0 ' + d + ')');
+  knob.addEventListener('pointerdown', e => { y0 = e.clientY; dy = 0; knob.setPointerCapture(e.pointerId); });
+  knob.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.max(0, Math.min(30, e.clientY - y0)); move(dy); });
+  knob.addEventListener('pointerup', () => { if (y0 === null) return; const pulled = dy > 12 || dy < 3; y0 = null; move(0); if (pulled) nextLamp(); });
+  knob.addEventListener('pointercancel', () => { y0 = null; move(0); });
+  knob.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); move(22); setTimeout(() => { move(0); nextLamp(); }, 140); } });
+  $('#lampEl').addEventListener('click', e => { if (!e.target.closest('#knob')) nextLamp(); });
+}
+function startDust() {
+  const cv = $('#dust'), cx = cv.getContext('2d'); let W, H; const P = [];
+  const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
+  size(); addEventListener('resize', size);
+  for (let i = 0; i < 50; i++) P.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + .4, vx: (Math.random() - .5) * .00008, vy: -Math.random() * .00012 - .00002 });
+  (function loop() {
+    cx.clearRect(0, 0, W, H);
+    for (const p of P) {
+      p.x = (p.x + p.vx + 1) % 1; p.y = (p.y + p.vy + 1) % 1;
+      cx.globalAlpha = lamp >= 0 ? .6 : .1; cx.fillStyle = PAL[Math.max(lamp, 0)].ac3; cx.beginPath(); cx.arc(p.x * W, p.y * H, p.r, 0, 6.3); cx.fill();
+    }
+    requestAnimationFrame(loop);
+  })();
+}
+function loginNotice() {
+  const q = new URLSearchParams(location.search).get('e');
+  if (!q) return;
+  lerr.textContent = q === '429' ? 'Too many attempts. Try again later.' : q === '500' ? 'Server error. Please try again.' : 'Sign-in details did not match.';
+  setLamp(0);
+  setTimeout(() => $('#lf').classList.add('shake'), 500);
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+}
+$('#eye').onclick = () => { const p = $('#pw'), show = p.type === 'password'; p.type = show ? 'text' : 'password'; $('#eye').setAttribute('aria-label', show ? 'Hide password' : 'Show password'); };
+lf.addEventListener('submit', ev => {
+  ev.preventDefault();
+  const em = $('#em').value.trim(), mb = $('#mb').value.trim(), pw = $('#pw').value;
+  const okE = /^\S+@\S+\.\S+$/.test(em), okM = /^[0-9+\-\s]{6,20}$/.test(mb), okP = !!pw;
+  $('#fe').classList.toggle('bad', !okE); $('#fm').classList.toggle('bad', !okM); $('#fw').classList.toggle('bad', !okP);
+  const msg = !okE ? 'Enter a valid email address.' : !okM ? 'Enter a valid mobile number.' : !okP ? 'Enter your password.' : '';
+  lerr.textContent = msg; if (msg) return;
+  const b = $('#go'); b.disabled = true; b.innerHTML = '<span class="sp"></span>Verifying…';
+  setTimeout(() => lf.submit(), 600);
+});
+
+/* ---------- router: /login and /dashboard are the same file ---------- */
+const path = location.pathname.replace(/\/+$/, '');
+if (path === '/dashboard') {
+  document.title = 'Dashboard — Bangladesh Cyber Tetration';
+  boot();
+} else {
+  document.title = 'Sign in — Bangladesh Cyber Tetration';
+  document.body.classList.add('lampmode');
+  $('#login').hidden = false; startLamp(); startDust(); loginNotice();
+  if (path !== '/login') { try { history.replaceState(null, '', '/login' + location.search); } catch (e) {} }
+}
+</script>
+</body>
+</html>
