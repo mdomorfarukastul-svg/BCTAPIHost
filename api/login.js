@@ -1,10 +1,33 @@
 const bcrypt = require('bcryptjs');
-const { sb, sha, ip, json, ready, cookieStr, SESSION_HOURS, crypto } = require('./_lib');
+const { sb, sha, ip, json, ready, cookies, cookieStr, SESSION_HOURS, crypto } = require('./_lib');
 
 // Only used so a wrong email costs the same time as a wrong password.
 const DUMMY = '$2y$12$EWzWztjE3YL6Uc3PsEL9HeSj15DNfkhPz5tcx05W5ttq/lDb1D07O';
 const MAX_FAILS = 8;          // failed attempts per IP ...
 const WINDOW_MIN = 15;        // ... within this many minutes
+
+// reCAPTCHA pass: a signed cookie that lasts 10 minutes. Both login methods require it.
+const sign = v => crypto.createHmac('sha256', process.env.SUPABASE_SECRET_KEY).update('human:' + v).digest('hex');
+const humanCookie = (v, age) => `bct_human=${v}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${age}`;
+const isHuman = req => {
+  const [exp, mac] = String(cookies(req).bct_human || '').split('.');
+  return Number(exp) > Date.now() && mac === sign(exp);
+};
+const fingerprint = b => String(b.fp || '').replace(/[^a-f0-9]/g, '').slice(0, 64) || null;
+
+async function captchaCheck(req, res) {
+  let sameSite = false;
+  try { sameSite = new URL(req.headers.origin).host === req.headers.host; } catch (e) {}
+  if (!sameSite) return json(res, 403, { error: 'Blocked' });
+  if (!process.env.RECAPTCHA_SECRET_KEY) return json(res, 500, { error: 'RECAPTCHA_SECRET_KEY is missing' });
+  const r = await fetch('https://www.google.com/recaptcha/api/siteverify', { method: 'POST',
+    body: new URLSearchParams({ secret: process.env.RECAPTCHA_SECRET_KEY, response: String(req.body.captcha), remoteip: ip(req) }) });
+  const d = await r.json();
+  if (!d.success || d.hostname !== String(req.headers.host).split(':')[0]) return json(res, 403, { error: 'reCAPTCHA failed' });
+  const exp = String(Date.now() + 600000);
+  res.setHeader('Set-Cookie', humanCookie(exp + '.' + sign(exp), 600));
+  json(res, 200, { ok: true });
+}
 
 const go = (res, loc) => {
   res.statusCode = 303;
@@ -45,7 +68,7 @@ async function googleLogin(req, res) {
   const addr = ip(req);
   await sb('admin_login_history', { method: 'POST', prefer: 'return=minimal', body: {
     admin_id: row ? row.id : null, email_tried: email, ip_address: addr,
-    user_agent: String(req.headers['user-agent'] || '').slice(0, 300), success: ok } });
+    user_agent: String(req.headers['user-agent'] || '').slice(0, 300), success: ok, device_fingerprint: fingerprint(req.body) } });
   if (!ok) return json(res, 403, { error: 'This account is not an admin' });
 
   const session = crypto.randomBytes(32).toString('hex');
@@ -60,13 +83,15 @@ async function googleLogin(req, res) {
 module.exports = async (req, res) => {
   // Public values only (the publishable key is safe in a browser)
   if (req.method === 'GET' && (req.query || {}).config) {
-    return json(res, 200, { url: (process.env.SUPABASE_URL || '').replace(/\/+$/, ''), key: process.env.SUPABASE_PUBLISHABLE_KEY || '' });
+    return json(res, 200, { url: (process.env.SUPABASE_URL || '').replace(/\/+$/, ''), key: process.env.SUPABASE_PUBLISHABLE_KEY || '', sitekey: process.env.RECAPTCHA_SITE_KEY || '' });
   }
   if (req.method !== 'POST') return go(res, '/login');
   if (!ready()) return go(res, '/login?e=500');
 
   const b = req.body || {};
-  if (b.access_token) return googleLogin(req, res);
+  if (b.captcha) return captchaCheck(req, res);
+  if (b.access_token) return isHuman(req) ? googleLogin(req, res) : json(res, 403, { error: 'Complete the reCAPTCHA again' });
+  if (!isHuman(req)) return go(res, '/login?e=c');
   const email = String(b.email || '').trim().toLowerCase().slice(0, 200);
   const mobile = tail(b.mobile);
   const password = String(b.password || '').slice(0, 200);
@@ -84,7 +109,7 @@ module.exports = async (req, res) => {
   const passOk = await bcrypt.compare(password, row ? row.password_hash : DUMMY);
   const ok = !!row && row.is_active && passOk && mobile.length >= 6 && tail(row.mobile) === mobile;
 
-  const log = { admin_id: row ? row.id : null, email_tried: email, ip_address: addr, user_agent: ua, success: ok };
+  const log = { admin_id: row ? row.id : null, email_tried: email, ip_address: addr, user_agent: ua, success: ok, device_fingerprint: fingerprint(b) };
   if (!ok) {
     await sb('admin_login_history', { method: 'POST', body: log, prefer: 'return=minimal' });
     return go(res, '/login?e=1');
